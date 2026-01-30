@@ -1,7 +1,7 @@
 USE LibraryDB;
 GO
 
--- Выборка данных с фильтрацией и сортировкой
+-- Р’С‹Р±РѕСЂРєР° РґР°РЅРЅС‹С… СЃ С„РёР»СЊС‚СЂР°С†РёРµР№, СЃРѕСЂС‚РёСЂРѕРІРєРѕР№
 
 SELECT 
     ReaderId, 
@@ -26,7 +26,7 @@ WHERE Title LIKE '%Pride%'
 ORDER BY Title;
 
 
--- Удаление, изменение данных
+-- РЈРґР°Р»РµРЅРёРµ, РёР·РјРµРЅРµРЅРёРµ РґР°РЅРЅС‹С…
 
 UPDATE Loans
 SET IsReturned = 1, 
@@ -38,7 +38,7 @@ DELETE FROM Readers
 WHERE IsActiveMember = 0 
 
 
--- Выборка с группировкой
+-- Р’С‹Р±РѕСЂРєР° СЃ РіСЂСѓРїРїРёСЂРѕРІРєРѕР№
 
 
 SELECT 
@@ -66,7 +66,7 @@ HAVING COUNT(l.LoanId) > 0
 ORDER BY TimesLoaned DESC;
 
 
--- Выборка из нескольких связанных таблиц (пересечение,левое, правое соединение)
+-- Р’С‹Р±РѕСЂРєР° РёР· РЅРµСЃРєРѕР»СЊРєРёС… СЃРІСЏР·Р°РЅРЅС‹С… С‚Р°Р±Р»РёС† (РїРµСЂРµСЃРµС‡РµРЅРёРµ, Р»РµРІРѕРµ, РїСЂР°РІРѕРµ СЃРѕРµРґРёРЅРµРЅРёРµ)
 
 
 SELECT 
@@ -104,3 +104,4 @@ FROM BookAuthors ba
 RIGHT JOIN Authors a ON ba.AuthorId = a.AuthorId
 GROUP BY a.AuthorId, a.FirstName, a.LastName, a.BirthDate
 ORDER BY BooksCount DESC, AuthorName;
+
