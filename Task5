@@ -1,0 +1,106 @@
+USE LibraryDB;
+GO
+
+-- Выборка данных с фильтрацией и сортировкой
+
+SELECT 
+    ReaderId, 
+    FirstName, 
+    LastName, 
+    Email, 
+    RegistrationDate,
+    MembershipFee
+FROM Readers
+WHERE IsActiveMember = 1 
+  AND YEAR(RegistrationDate) = 2026
+ORDER BY LastName, FirstName;
+
+
+SELECT 
+    BookId,
+    Title,
+    ISBN,
+    Price
+FROM Books
+WHERE Title LIKE '%Pride%'
+ORDER BY Title;
+
+
+-- Удаление, изменение данных
+
+UPDATE Loans
+SET IsReturned = 1, 
+    ReturnDate = GETDATE()
+WHERE LoanId = 1;
+
+
+DELETE FROM Readers
+WHERE IsActiveMember = 0 
+
+
+-- Выборка с группировкой
+
+
+SELECT 
+    p.Name AS PublisherName, 
+    COUNT(b.BookId) AS BooksCount,
+    AVG(b.Price) AS AvgPrice,
+    MIN(b.Price) AS MinPrice,
+    MAX(b.Price) AS MaxPrice
+FROM Publishers p
+LEFT JOIN Books b ON p.PublisherId = b.PublisherId
+GROUP BY p.PublisherId, p.Name
+HAVING COUNT(b.BookId) > 0
+ORDER BY BooksCount DESC;
+
+
+SELECT 
+    b.BookId,
+    b.Title,
+    b.ISBN,
+    COUNT(l.LoanId) AS TimesLoaned
+FROM Books b
+LEFT JOIN Loans l ON b.BookId = l.BookId
+GROUP BY b.BookId, b.Title, b.ISBN
+HAVING COUNT(l.LoanId) > 0
+ORDER BY TimesLoaned DESC;
+
+
+-- Выборка из нескольких связанных таблиц (пересечение,левое, правое соединение)
+
+
+SELECT 
+    b.BookId,
+    b.Title,
+    b.ISBN,
+    b.Price,
+    a.FirstName + ' ' + a.LastName AS AuthorName,
+    p.Name AS PublisherName
+FROM Books b
+INNER JOIN BookAuthors ba ON b.BookId = ba.BookId
+INNER JOIN Authors a ON ba.AuthorId = a.AuthorId
+INNER JOIN Publishers p ON b.PublisherId = p.PublisherId
+ORDER BY b.Title;
+
+
+SELECT 
+    b.BookId,
+    b.Title,
+    b.ISBN,
+    b.Price,
+    COALESCE(a.FirstName + ' ' + a.LastName, 'No author listed') AS AuthorName
+FROM Books b
+LEFT JOIN BookAuthors ba ON b.BookId = ba.BookId
+LEFT JOIN Authors a ON ba.AuthorId = a.AuthorId
+ORDER BY b.Title;
+
+
+SELECT 
+    a.AuthorId,
+    a.FirstName + ' ' + a.LastName AS AuthorName,
+    a.BirthDate,
+    COUNT(ba.BookId) AS BooksCount
+FROM BookAuthors ba
+RIGHT JOIN Authors a ON ba.AuthorId = a.AuthorId
+GROUP BY a.AuthorId, a.FirstName, a.LastName, a.BirthDate
+ORDER BY BooksCount DESC, AuthorName;
